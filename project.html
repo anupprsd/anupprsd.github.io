@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="images/favicon.png" />
+  <title>Project | Anup Prasad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">Anup Prasad <span>/</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html#experience">Experience</a>
+        <a href="index.html#happylemon">Projects</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="Anup_Prasad_2026.pdf" target="_blank" rel="noopener" class="nav-resume">Resume &darr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="projectRoot">
+    <!-- Populated by script -->
+  </main>
+
+  <footer class="band band-dark">
+    <div class="container site-footer">
+      <div><a href="index.html" class="link-underline">Back to All Projects</a></div>
+    </div>
+  </footer>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightboxClose">Close &times;</button>
+    <img id="lightboxImg" src="" alt="Screenshot preview" />
+  </div>
+
+  <script src="data/projects.js"></script>
+  <script src="data/legacy-pages.js"></script>
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const list = window.PORTFOLIO_PROJECTS || [];
+    const idx = Math.max(0, list.findIndex(p => p.id === id));
+    const p = list[idx];
+
+    if (p) {
+      document.title = `${p.title} | Anup Prasad`;
+
+      const isPortrait = p.category === 'happylemon' || p.videoAspect === 'portrait';
+      let videoHtml = '';
+      if (p.youtubeId) {
+        const ytUrl = `https://youtu.be/${p.youtubeId}`;
+        if (window.location.protocol === 'file:') {
+          videoHtml = `
+            <div style="margin-bottom: 32px; border: 1px solid var(--line); background: var(--surface); padding: 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
+              <div>
+                <div class="detail-section-title" style="margin-bottom: 6px;">Gameplay Video</div>
+                <p style="font-size: 0.88rem; color: var(--muted);">
+                  YouTube blocks embedded playback over local <code>file://</code> URLs (Error 153). It plays inline automatically on GitHub Pages or <code>localhost</code>.
+                </p>
+              </div>
+              <a href="${ytUrl}" target="_blank" rel="noopener" class="link-underline" style="font-size: 0.84rem; font-weight: 700; text-transform: uppercase;">
+                Watch on YouTube &nearr;
+              </a>
+            </div>
+          `;
+        } else {
+          videoHtml = `
+            <div>
+              <div class="video-wrap ${isPortrait ? 'is-portrait' : ''}" style="margin-bottom: 8px;">
+                <iframe
+                  src="https://www.youtube.com/embed/${p.youtubeId}?rel=0&playsinline=1&iv_load_policy=3"
+                  title="${p.title} Gameplay Video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen>
+                </iframe>
+              </div>
+              <div style="text-align: ${isPortrait ? 'center' : 'right'}; margin-bottom: ${isPortrait ? '0' : '32px'};">
+                <a href="${ytUrl}" target="_blank" rel="noopener" style="font-size: 0.76rem; color: var(--muted); text-decoration: none; font-weight: 600;">
+                  Watch on YouTube &nearr;
+                </a>
+              </div>
+            </div>
+          `;
+        }
+      } else if (p.localVideo) {
+        videoHtml = `
+          <div class="video-wrap" style="margin-bottom: 32px;">
+            <video src="${p.localVideo}" controls playsinline preload="metadata"></video>
+          </div>
+        `;
+      }
+
+      const mechanicsCard = (p.mechanics && p.mechanics.length) ? `
+        <div class="detail-hairline-col">
+          <div class="detail-section-title">Gameplay &amp; Mechanics</div>
+          <ul class="bullet-list">
+            ${p.mechanics.map(m => `<li><strong>${m.title}:</strong> ${m.text}</li>`).join('')}
+          </ul>
+        </div>
+      ` : '';
+
+      const highlightsCard = (p.highlights && p.highlights.length) ? `
+        <div class="detail-hairline-col">
+          <div class="detail-section-title">Technical &amp; Design Highlights</div>
+          <ul class="bullet-list">
+            ${p.highlights.map(h => `<li><strong>${h.title}:</strong> ${h.text}</li>`).join('')}
+          </ul>
+        </div>
+      ` : '';
+
+      const extraVideosHtml = (p.videos && p.videos.length) ? `
+        <div style="margin-top: 32px;">
+          <div class="detail-section-title" style="margin-bottom: 14px;">Feature Breakdowns</div>
+          <div class="gallery-grid" style="grid-template-columns: repeat(2, 1fr);">
+            ${p.videos.map(v => `
+              <div class="gallery-item" style="cursor: default;">
+                <video src="${v.src}" controls playsinline preload="metadata"></video>
+                ${v.caption ? `<div class="gallery-caption">${v.caption}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const shotItemsHtml = (p.images && p.images.length)
+        ? p.images.map((src, i) => `
+            <div class="gallery-item" onclick="openLightbox('${src}')">
+              <img src="${src}" alt="${p.title} screenshot ${i + 1}" loading="lazy" />
+            </div>
+          `).join('')
+        : '';
+
+      const imagesHtml = shotItemsHtml ? `
+        <div>
+          <div class="detail-section-title" style="margin-bottom: 12px;">Screenshots</div>
+          <div class="gallery-grid">${shotItemsHtml}</div>
+        </div>
+      ` : '';
+
+      const externalHtml = p.externalLink ? `
+        <a href="${p.externalLink.url}" target="_blank" rel="noopener" class="link-underline external-cta">
+          ${p.externalLink.label} &nearr;
+        </a>
+      ` : '';
+
+      const overviewBlock = `
+        <div class="detail-overview-block">
+          <div class="detail-section-title">Overview</div>
+          <p class="detail-overview">${p.overview}</p>
+          ${externalHtml}
+        </div>
+      `;
+
+      const legacyHtml = (window.LEGACY_PAGES && window.LEGACY_PAGES[p.id]) ? window.LEGACY_PAGES[p.id] : null;
+
+      const mainContentHtml = legacyHtml
+        ? `
+          <section class="band band-soft">
+            <div class="container detail-body">
+              <div class="legacy-case-study">${legacyHtml}</div>
+            </div>
+          </section>
+        `
+        : (isPortrait && videoHtml && window.location.protocol !== 'file:')
+          ? `
+            <section class="band band-white">
+              <div class="container detail-body">
+                <div class="detail-section-title" style="margin-bottom: 12px;">Gameplay &amp; Screenshots</div>
+                <div class="media-strip" style="margin-bottom: 0;">
+                  <div>${videoHtml}</div>
+                  ${shotItemsHtml}
+                </div>
+              </div>
+            </section>
+            <section class="band band-soft">
+              <div class="container detail-body">
+                ${overviewBlock}
+                <div class="detail-hairline-grid" style="margin-bottom: 0;">
+                  ${mechanicsCard}
+                  ${highlightsCard}
+                </div>
+                ${extraVideosHtml}
+              </div>
+            </section>
+          `
+          : `
+            <section class="band band-white">
+              <div class="container detail-body">
+                ${videoHtml}
+                ${overviewBlock}
+                <div class="detail-hairline-grid">
+                  ${mechanicsCard}
+                  ${highlightsCard}
+                </div>
+                ${imagesHtml}
+                ${extraVideosHtml}
+              </div>
+            </section>
+          `;
+
+      document.getElementById('projectRoot').innerHTML = `
+        <section class="band band-hero">
+          <div class="container detail-top">
+            <a href="index.html#${p.category === 'happylemon' ? 'happylemon' : 'projects'}" class="back-link">&larr; Back to Projects</a>
+            <div class="detail-header">
+              <div>
+                <div class="detail-kicker">${p.num} / ${p.year} &mdash; ${p.category === 'happylemon' ? 'Happy Lemon Games' : 'Freelance & Personal'}</div>
+                <h1>${p.title}</h1>
+              </div>
+              <div class="detail-tags">
+                ${p.tags.map(t => `<span class="pill">${t}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        ${mainContentHtml}
+      `;
+    }
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    function openLightbox(src) {
+      lightboxImg.src = src;
+      lightbox.classList.add('open');
+    }
+    document.getElementById('lightboxClose').addEventListener('click', () => lightbox.classList.remove('open'));
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+    });
+  </script>
+</body>
+</html>
